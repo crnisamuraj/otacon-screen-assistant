@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.otacon.ScreenAssistant</id>
+  <metadata_license>FSFAP</metadata_license>
+  <name>Otacon Screen Assistant</name>
+  <summary>Send a selected screen region to Codex or ChatGPT Desktop</summary>
+  <description>
+    <p>Choose a region of the KDE Wayland desktop, preview the image, and ask Codex about it.
+      Otacon streams the answer and can continue the same conversation with another image.
+      You can also copy the region to the clipboard for a conversation in ChatGPT Desktop.</p>
+    <p>Otacon uses the locally installed Spectacle and Codex command line tools.
+      ChatGPT Desktop is required for clipboard handoff.</p>
+  </description>
+  <launchable type="desktop-id">io.otacon.ScreenAssistant.desktop</launchable>
+  <provides>
+    <binary>otacon-screen-assistant</binary>
+  </provides>
+  <releases>
+    <release version="0.1.0" date="2026-12-05"/>
+  </releases>
+</component>

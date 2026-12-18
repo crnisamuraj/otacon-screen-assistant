@@ -1,0 +1,38 @@
+pkgname=otacon-screen-assistant
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Analyze a KDE screen region with Codex or prepare it for ChatGPT Desktop'
+arch=('x86_64')
+@PROJECT_URL@
+license=(@LICENSE@)
+depends=('glibc' 'gcc-libs' 'qt6-base' 'qt6-declarative' 'spectacle' 'xdg-desktop-portal')
+makedepends=('rust')
+checkdepends=('python')
+optdepends=('xdg-desktop-portal-kde: KDE GlobalShortcuts integration'
+            'gtk3: gtk-launch for ChatGPT Desktop')
+options=('!lto' '!debug')
+source=(@SOURCE@)
+sha256sums=(@SHA256@)
+
+prepare() {
+    cd "$pkgname-$pkgver"
+    cargo fetch --locked --target host-tuple
+}
+
+build() {
+    cd "$pkgname-$pkgver"
+    QMAKE=/usr/bin/qmake6 CARGO_TARGET_DIR=target cargo build --frozen --release
+}
+
+check() {
+    cd "$pkgname-$pkgver"
+    QMAKE=/usr/bin/qmake6 CARGO_TARGET_DIR=target cargo test --frozen --release
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    make DESTDIR="$pkgdir" BINARY=target/release/otacon-screen-assistant install
+    if [[ -f LICENSE ]]; then
+        install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    fi
+}

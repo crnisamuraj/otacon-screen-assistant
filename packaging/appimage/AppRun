@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+appdir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+export OTACON_APPIMAGE=1
+if [ "${LD_LIBRARY_PATH+x}" ]; then
+    export OTACON_HOST_LD_LIBRARY_PATH="$LD_LIBRARY_PATH"
+else
+    unset OTACON_HOST_LD_LIBRARY_PATH
+fi
+
+export LD_LIBRARY_PATH="$appdir/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$appdir/usr/bin/otacon-screen-assistant" "$@"

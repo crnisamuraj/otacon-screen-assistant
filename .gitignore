@@ -1,0 +1,4 @@
+/target/
+/build/
+/.qmlls.ini
+/dist/

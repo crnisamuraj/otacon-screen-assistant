@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Otacon Screen Assistant
+Comment=Analyze a selected screen region with Codex or prepare it for ChatGPT Desktop
+Exec=otacon-screen-assistant
+Icon=io.otacon.ScreenAssistant
+Terminal=false
+Categories=Utility;Qt;
+StartupNotify=true
