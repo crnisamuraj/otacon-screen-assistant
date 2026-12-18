@@ -18,7 +18,7 @@ impl Workspace {
         let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR") else {
             ensure!(
                 !host::in_flatpak(),
-                "Flatpak runtime direktorijum nije dostupan."
+                "The Flatpak runtime directory is unavailable."
             );
             // Outside a desktop session rely on TempDir's normal cleanup.
             let dir = tempfile::tempdir()?;
@@ -42,7 +42,7 @@ impl Workspace {
         let meta = fs::symlink_metadata(&base)?;
         ensure!(
             meta.is_dir() && meta.mode() & 0o077 == 0 && meta.uid() == runtime.metadata()?.uid(),
-            "Privremeni direktorijum nije privatan."
+            "The temporary directory is not private."
         );
         // Serialize recovery with creation so a concurrent instance never sees
         // a new session between the creation of its marker and acquiring its lock.
@@ -113,15 +113,18 @@ impl Capture {
             .kill_on_drop(true)
             .status()
             .await
-            .context("Spectacle nije pokrenut")?;
+            .context("Could not start Spectacle")?;
         if !shot.path().exists() && status.success() {
             return Ok(None);
         }
-        ensure!(status.success(), "Spectacle nije završio snimanje.");
+        ensure!(
+            status.success(),
+            "Spectacle could not complete the capture."
+        );
         let metadata = fs::metadata(shot.path())?;
         ensure!(
             metadata.is_file() && metadata.len() > 0 && metadata.len() <= 64 * 1024 * 1024,
-            "Snimak je prazan ili veći od 64 MiB."
+            "The capture is empty or larger than 64 MiB."
         );
         Ok(Some(shot))
     }

@@ -68,7 +68,7 @@ ApplicationWindow {
         }
         RowLayout {
             Layout.fillWidth: true
-            Label { text: "Odredište" }
+            Label { text: "Destination" }
             ComboBox {
                 id: destination
                 Layout.fillWidth: true
@@ -83,14 +83,14 @@ ApplicationWindow {
             Layout.fillWidth: true
             Label {
                 Layout.fillWidth: true
-                text: prefs.threadId ? "Razgovor · " + prefs.threadId.split("#")[0] : "Novi Codex razgovor"
+                text: prefs.threadId ? "Chat · " + prefs.threadId.split("#")[0] : "New Codex chat"
                 elide: Text.ElideMiddle
                 ToolTip.visible: hover.hovered && prefs.threadId.length > 0
                 ToolTip.text: prefs.threadId.split("#")[0]
                 HoverHandler { id: hover }
             }
             Button {
-                text: "Novi razgovor"
+                text: "New chat"
                 enabled: !root.locked && prefs.threadId.length > 0
                 onClicked: { prefs.threadId = ""; engine.reset(); question.clear() }
             }
@@ -100,10 +100,10 @@ ApplicationWindow {
             visible: !root.codexMode
             Layout.fillWidth: true
             enabled: !root.locked
-            placeholderText: "Link lokalnog razgovora ili prazno za ručni izbor"
+            placeholderText: "Chat link (optional)"
             text: prefs.desktopLink
             onTextEdited: prefs.desktopLink = text
-            Accessible.name: "Odredišni razgovor u ChatGPT Desktop aplikaciji"
+            Accessible.name: "ChatGPT Desktop chat link"
         }
         Frame {
             Layout.fillWidth: true
@@ -118,12 +118,12 @@ ApplicationWindow {
                     fillMode: Image.PreserveAspectFit
                     cache: false
                     sourceSize.width: 260
-                    Accessible.name: "Pregled snimka"
+                    Accessible.name: "Capture preview"
                 }
-                Button { text: root.hasImage ? "Novi region" : "Izaberi region"; enabled: !root.locked; onClicked: root.captureRegion() }
+                Button { text: root.hasImage ? "New region" : "Select region"; enabled: !root.locked; onClicked: root.captureRegion() }
                 Item { Layout.fillWidth: true }
                 ToolButton {
-                    text: root.hasImage ? "Ukloni" : "Probna slika"
+                    text: root.hasImage ? "Remove" : "Sample image"
                     enabled: !root.locked
                     onClicked: root.hasImage ? engine.discard() : engine.sample()
                 }
@@ -132,7 +132,7 @@ ApplicationWindow {
         CheckBox {
             visible: root.codexMode
             enabled: !root.locked
-            text: "Pošalji Codexu odmah posle izbora regiona"
+            text: "Send to Codex immediately after selecting a region"
             checked: prefs.autoAnalyze
             onToggled: prefs.autoAnalyze = checked
         }
@@ -146,8 +146,8 @@ ApplicationWindow {
                 wrapMode: TextEdit.Wrap
                 textFormat: TextEdit.PlainText
                 text: engine.answer
-                placeholderText: "Odgovor iz Codexa"
-                Accessible.name: "Odgovor"
+                placeholderText: "Codex response"
+                Accessible.name: "Response"
             }
         }
         TextField {
@@ -155,14 +155,14 @@ ApplicationWindow {
             visible: root.codexMode
             Layout.fillWidth: true
             enabled: !root.locked
-            placeholderText: "Pitanje · opciono uz snimak"
+            placeholderText: "Question (optional with an image)"
             onAccepted: if (submit.enabled) submit.clicked()
         }
         Label {
             Layout.fillWidth: true
             visible: !root.codexMode
             wrapMode: Text.Wrap
-            text: "Otacon kopira samo izabranu sliku. U ChatGPT Desktop aplikaciji proveri razgovor i nalepi je sa Ctrl+V."
+            text: "Check the chat in ChatGPT Desktop, then press Ctrl+V to paste the image."
         }
         Item { Layout.fillHeight: true; visible: !root.codexMode }
         Label {
@@ -175,12 +175,12 @@ ApplicationWindow {
         RowLayout {
             Layout.fillWidth: true
             BusyIndicator { running: engine.busy; visible: running; Layout.preferredWidth: 28; Layout.preferredHeight: 28 }
-            Button { visible: engine.cancellable; text: "Prekini"; onClicked: engine.cancel() }
+            Button { visible: engine.cancellable; text: "Cancel"; onClicked: engine.cancel() }
             Item { Layout.fillWidth: true }
             Button {
                 id: submit
                 highlighted: true
-                text: root.codexMode ? "Pošalji Codexu" : "Kopiraj i otvori ChatGPT"
+                text: root.codexMode ? "Send to Codex" : "Copy and open ChatGPT"
                 enabled: !root.locked && (root.hasImage || (root.codexMode && prefs.threadId.length > 0 && question.text.trim().length > 0))
                 onClicked: {
                     if (root.codexMode) engine.analyze(question.text, prefs.threadId)

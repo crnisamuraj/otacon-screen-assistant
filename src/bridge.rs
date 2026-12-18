@@ -74,8 +74,8 @@ impl Default for AssistantRust {
             busy: false,
             cancellable: false,
             listening: false,
-            shortcut: "Poveži prečicu".into(),
-            status: "Spremno".into(),
+            shortcut: "Set up shortcut".into(),
+            status: "Ready".into(),
             answer: QString::default(),
             thread: QString::default(),
             preview: QUrl::default(),
@@ -92,7 +92,7 @@ impl ffi::Assistant {
             match Workspace::new() {
                 Ok(work) => self.as_mut().rust_mut().work = Some(work),
                 Err(_) => {
-                    self.set_status("Privremeni direktorijum nije dostupan.".into());
+                    self.set_status("The temporary directory is unavailable.".into());
                     return None;
                 }
             }
@@ -103,7 +103,7 @@ impl ffi::Assistant {
         let path = QString::from(shot.path().to_string_lossy().as_ref());
         self.as_mut().rust_mut().shot = Some(Arc::new(shot));
         self.as_mut().set_preview(QUrl::from_local_file(&path));
-        self.set_status("Snimak je spreman za pregled.".into());
+        self.set_status("Capture ready to preview.".into());
     }
     fn capture(mut self: Pin<&mut Self>) {
         if *self.busy() {
@@ -116,7 +116,7 @@ impl ffi::Assistant {
         };
         self.as_mut().set_busy(true);
         self.as_mut()
-            .set_status("Izaberi region u Spectacle-u.".into());
+            .set_status("Select a region in Spectacle.".into());
         let handle = self.qt_thread();
         runtime().spawn(async move {
             let result = Capture::region(&work).await;
@@ -125,7 +125,7 @@ impl ffi::Assistant {
                 let success = matches!(result, Ok(Some(_)));
                 match result {
                     Ok(Some(shot)) => this.as_mut().show_capture(shot),
-                    Ok(None) => this.as_mut().set_status("Snimanje je otkazano.".into()),
+                    Ok(None) => this.as_mut().set_status("Capture canceled.".into()),
                     Err(e) => this.as_mut().set_status(e.to_string().into()),
                 }
                 this.captured(success);
@@ -141,7 +141,7 @@ impl ffi::Assistant {
         };
         match Capture::sample(&work) {
             Ok(shot) => self.show_capture(shot),
-            Err(_) => self.set_status("Probna slika nije dostupna.".into()),
+            Err(_) => self.set_status("The sample image is unavailable.".into()),
         }
     }
     fn reset(mut self: Pin<&mut Self>) {
@@ -150,7 +150,7 @@ impl ffi::Assistant {
         }
         self.as_mut().set_thread(QString::default());
         self.as_mut().set_answer(QString::default());
-        self.set_status("Novi razgovor".into());
+        self.set_status("New chat".into());
     }
     fn discard(mut self: Pin<&mut Self>) {
         if *self.busy() {
@@ -175,17 +175,17 @@ impl ffi::Assistant {
             match codex::Route::decode(thread.trim()) {
                 Ok(id) => Some(id),
                 Err(_) => {
-                    self.set_status("Neispravan Codex ID.".into());
+                    self.set_status("Invalid Codex chat ID.".into());
                     return;
                 }
             }
         };
         if shot.is_none() && (prompt.trim().is_empty() || target.is_none()) {
-            self.set_status("Izaberi region ili postavi pitanje u postojećem razgovoru.".into());
+            self.set_status("Select a region or ask a question in an existing chat.".into());
             return;
         }
         let question = if prompt.trim().is_empty() {
-            "Objasni označeni sadržaj i reci ako je potreban širi kontekst.".into()
+            "Explain the selected content and say if you need more context.".into()
         } else {
             prompt
         };
@@ -193,7 +193,7 @@ impl ffi::Assistant {
         self.as_mut().rust_mut().stop = Some(stop);
         self.as_mut().set_busy(true);
         self.as_mut().set_cancellable(true);
-        self.as_mut().set_status("Codex · povezivanje".into());
+        self.as_mut().set_status("Connecting to Codex…".into());
         self.as_mut().set_answer(QString::default());
         let handle = self.qt_thread();
         runtime().spawn(async move {
@@ -208,7 +208,7 @@ impl ffi::Assistant {
                     let _ = handle.queue(move |mut this| match event {
                         codex::Update::Thread(id) => {
                             this.as_mut().set_thread(id.encode().into());
-                            this.set_status("Codex · čeka se odgovor".into());
+                            this.set_status("Waiting for Codex…".into());
                         }
                         codex::Update::Text(s) => {
                             let mut buf = this.answer().to_string();
@@ -225,8 +225,8 @@ impl ffi::Assistant {
                 this.as_mut().set_busy(false);
                 this.as_mut().discard();
                 this.set_status(match result {
-                    Ok(codex::Completion::Answered) => "Odgovor je završen.".into(),
-                    Ok(codex::Completion::Interrupted) => "Zahtev je prekinut.".into(),
+                    Ok(codex::Completion::Answered) => "Response complete.".into(),
+                    Ok(codex::Completion::Interrupted) => "Request canceled.".into(),
                     Err(e) => e.to_string().into(),
                 });
             });
@@ -236,7 +236,7 @@ impl ffi::Assistant {
         if let Some(stop) = self.as_mut().rust_mut().stop.take() {
             let _ = stop.send(());
             self.as_mut().set_cancellable(false);
-            self.set_status("Prekidam zahtev…".into());
+            self.set_status("Canceling request…".into());
         }
     }
     fn handoff(mut self: Pin<&mut Self>, link: &QString) {
@@ -244,7 +244,7 @@ impl ffi::Assistant {
             return;
         }
         let Some(shot) = self.shot.clone() else {
-            self.set_status("Prvo izaberi snimak.".into());
+            self.set_status("Select an image first.".into());
             return;
         };
         let target = match desktop::target(&link.to_string()) {
@@ -255,13 +255,13 @@ impl ffi::Assistant {
             }
         };
         if !ffi::copy_capture(&shot.path().to_string_lossy().as_ref().into()) {
-            self.set_status("Slika nije kopirana.".into());
+            self.set_status("Could not copy the image.".into());
             return;
         }
         self.as_mut().discard();
         self.as_mut().set_busy(true);
         self.as_mut()
-            .set_status("Slika je kopirana. Otvaram ChatGPT Desktop…".into());
+            .set_status("Image copied. Opening ChatGPT Desktop…".into());
         let handle = self.qt_thread();
         runtime().spawn(async move {
             let result = desktop::open(target).await;
@@ -269,9 +269,9 @@ impl ffi::Assistant {
                 this.as_mut().set_busy(false);
                 this.set_status(
                     if result.is_ok() {
-                        "Spremno za lepljenje. Proveri razgovor, zatim Ctrl+V."
+                        "Ready to paste. Check the chat, then press Ctrl+V."
                     } else {
-                        "Slika je kopirana. Ručno otvori ChatGPT Desktop i izaberi razgovor."
+                        "Image copied. Open ChatGPT Desktop and choose a chat."
                     }
                     .into(),
                 );
@@ -283,7 +283,7 @@ impl ffi::Assistant {
             return;
         }
         self.as_mut().set_listening(true);
-        self.as_mut().set_shortcut("Povezivanje…".into());
+        self.as_mut().set_shortcut("Setting up shortcut…".into());
         let handle = self.qt_thread();
         runtime().spawn(async move {
             let result = shortcuts::listen(
@@ -298,7 +298,7 @@ impl ffi::Assistant {
             if let Err(e) = result {
                 let _ = handle.queue(move |mut this| {
                     this.as_mut().set_listening(false);
-                    this.as_mut().set_shortcut("Poveži prečicu".into());
+                    this.as_mut().set_shortcut("Set up shortcut".into());
                     this.set_status(format!("GlobalShortcuts · {e}").into());
                 });
             }

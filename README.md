@@ -1,36 +1,38 @@
 # Otacon Screen Assistant
 
-Otacon uzima region koji označiš na KDE Wayland desktopu. Može da ga pošalje Codexu i prikaže odgovor u Qt Quick prozoru ili da ga pripremi za lepljenje u ChatGPT Desktop.
+Otacon captures a region you select on a KDE Wayland desktop. You can send the image to Codex and see the response in a Qt Quick window, or copy it for pasting into ChatGPT Desktop.
 
-## Pokretanje
+## Getting started
 
-Na razvojnoj mašini pokreni `./build/otacon-screen-assistant`. Za izgradnju iz izvora pokreni `make`. Potrebni su Rust/Cargo, C++ kompajler, Qt 6 Base i Declarative sa Qt Quick Controls, qmake6 i make. Cargo koristi verzije iz Cargo.lock. Ako imaš više instalacija Qt-a, postavi `QMAKE=/usr/bin/qmake6`. Na CachyOS-u je razvoj proveren uz Rust 1.100.0 i Qt 6.12.1.
+On a development machine, run `./build/otacon-screen-assistant`. To build from source, run `make`. The build requires Rust and Cargo, a C++ compiler, Qt 6 Base and Declarative with Qt Quick Controls, qmake6, and make. Cargo uses the versions in `Cargo.lock`. If you have multiple Qt installations, set `QMAKE=/usr/bin/qmake6`. The development build was tested on CachyOS with Rust 1.100.0 and Qt 6.12.1.
 
-Za snimanje su potrebni Spectacle i KDE Wayland sesija. Za globalnu prečicu potrebni su portal sa GlobalShortcuts i registrovan Otacon desktop unos. `make launcher` dodaje unos u korisnički meni. Ako već imaš binarni fajl u `build/`, dovoljan je `python3 packaging/install-launcher.py`. Unos pokazuje na ovaj checkout. U aplikaciji pritisni **Poveži prečicu** i potvrdi kombinaciju u KDE dijalogu. Predlog je Ctrl+Alt+O. Stvarna kombinacija se prikazuje u prozoru. Možeš je promeniti u KDE podešavanjima prečica. Dugme **Izaberi region** radi nezavisno od prečice.
+Screen capture requires Spectacle and a KDE Wayland session. The global shortcut requires a desktop portal with GlobalShortcuts support and a registered Otacon desktop entry. Run `make launcher` to add Otacon to the application menu. If the binary already exists in `build/`, run `python3 packaging/install-launcher.py`. The menu entry points to this checkout. In Otacon, click **Set up shortcut** and confirm the shortcut in the KDE dialog. Otacon suggests **Ctrl+Alt+O** and displays the assigned shortcut. You can change it in KDE's shortcut settings. **Select region** is also available in the app window.
 
-Za izradu AppImage, Flatpak i Arch paketa pogledaj [Linux pakovanje](packaging/README.md). Isti Arch recept služi za pacman repozitorijume i AUR.
+The same Arch recipe works for pacman repositories and the AUR. Build instructions for AppImage, Flatpak, and Arch are in [Linux packaging](packaging/README.md).
 
 ## Codex
 
-Potreban je prijavljen Codex CLI sa komandom `app-server`. Testirana verzija je 0.167.1. Otacon proverava dozvole i prijavu pre obrade. U odredištu **Codex** izaberi **Probna slika** ili **Izaberi region**, zatim **Pošalji Codexu**. Pitanje je opciono. Izbor regiona počinje kada se Otacon skloni sa ekrana. Esc u selektoru završava izbor. Opcija za automatsko slanje važi za ručno označeni region i odredište Codex.
+Sign in to a Codex CLI that supports `app-server`. Otacon was tested with Codex 0.167.1. It verifies permissions and the signed-in account before processing a request. Select **Codex** as the destination, choose **Sample image** or **Select region**, then click **Send to Codex**. You can attach an image with or without a question. Otacon hides its window before region selection starts. Press Esc in the selector to cancel. The automatic send setting applies to manually selected regions when Codex is the destination.
 
-Svaki sledeći snimak ili dopunsko pitanje ide u prikazani thread. **Novi razgovor** odvaja naredni zahtev. **Prekini** traži prekid aktivnog odgovora. Posle prekida veze proveri razgovor pre ponovnog slanja. Otacon pamti poslednji thread i otisak naloga/radnog prostora. Codex upravlja istorijom razgovora.
+Follow-up images and questions go to the chat shown in the window. Click **New chat** to start a separate conversation with the next request. **Cancel** interrupts the active response. If the connection drops, check the chat before retrying. Otacon remembers the last thread and a fingerprint of the account and workspace. Codex manages the chat history.
 
 ## ChatGPT Desktop
 
-Potrebni su desktop unos `chatgpt.desktop` i `gtk-launch` (na Arch Linuxu je u paketu gtk3). Izaberi **ChatGPT Desktop**. Za ciljani lokalni razgovor nalepi njegov link iz komande **Copy chat deep link**, oblika `codex://threads/<uuid>`. Prazno polje znači da razgovor biraš ručno. Izaberi region ili probnu sliku, zatim pritisni **Kopiraj i otvori ChatGPT**. Otacon stavlja sliku na clipboard i poziva instaliranu desktop aplikaciju. Proveri naslov razgovora, nalepi sliku i potvrdi slanje u ChatGPT-u. Otacon prikazuje stanje pripreme priloga. Dostupnost automatskog dodavanja slike u postojeći ChatGPT razgovor ostaje otvorena.
+This integration requires the `chatgpt.desktop` entry and `gtk-launch`, which Arch Linux provides in the `gtk3` package. Select **ChatGPT Desktop** as the destination. To open a specific local chat, paste the `codex://threads/<uuid>` link from **Copy chat deep link**. Leave the field blank to choose a chat manually.
 
-## Provere
+Select a region or use the sample image, then click **Copy and open ChatGPT**. Otacon copies the image and opens the installed desktop app. Check the chat title, press Ctrl+V to paste the image, and send it from ChatGPT. Otacon shows when the image is ready to paste. Automatic attachment to an existing ChatGPT chat is still under investigation.
 
-- `make check` proverava formatiranje, Clippy i lokalne testove. Qt test koristi pravi Qt Quick prozor i offscreen clipboard, simulirani Spectacle, lažni App Server i zamenu za desktop launcher. Obuhvata region, nastavak, dupli klik, prekid, neuspešnu proveru linka i korektne argumente za pokretanje desktop aplikacije.
-- `cargo test --locked live_visual_round_trip -- --ignored` šalje dve veštačke slike preko prijavljenog Codexa u novi probni razgovor. Drugi zahtev nastavlja isti thread posle brisanja prve privremene slike i gašenja prvog App Server procesa. Test proverava sadržaj oba odgovora.
-- `cargo test --locked live_portal_session -- --ignored` proverava registraciju identiteta, kreiranje i zatvaranje sesije uz čitanje prečica u aktivnom desktop portalu. Potreban je instaliran desktop unos.
-- Za proveru na stvarnom desktopu označi sadržaj na svakom monitoru, ponovi izbor sa Esc, pa proveri povratak iz fullscreen igre. Za ChatGPT Desktop koristi probni razgovor i **Probna slika**. Potvrda pokretanja aplikacije i prikaz priloga u ciljnom razgovoru dva su odvojena ishoda.
+## Validation
 
-### Rezultat prve provere
+- `make check` runs the formatter check, Clippy, and local tests. The Qt test uses a real Qt Quick window and an offscreen clipboard with substitutes for Spectacle, App Server, and the desktop launcher. It covers region capture, follow-up requests, duplicate submissions, cancellation, invalid links, and launcher arguments.
+- `cargo test --locked live_visual_round_trip -- --ignored` sends two synthetic images to a new test chat using the signed-in Codex account. The second request continues the same thread after the first temporary image and App Server process are gone. The test checks both responses.
+- `cargo test --locked live_portal_session -- --ignored` verifies application registration and opens, lists shortcuts in, and closes a session on the active desktop portal. It requires an installed desktop entry.
+- For a live desktop check, select content on each monitor, cancel another selection with Esc, and check that focus returns after leaving a fullscreen game. For ChatGPT Desktop, use **Sample image** and a test chat. Verify that ChatGPT Desktop opens and the image appears in the intended chat after pasting.
 
-Na razvojnoj mašini pravi Codex 0.167.1 prepoznao je crveni krug i zatim povezao prethodni snimak sa plavim kvadratom u drugom turn-u istog thread-a. Između zahteva uklonjeni su prvi privremeni fajl i njegovo radno okruženje. Na virtuelnom KWin Wayland desktopu prikazan je Qt Quick prozor i snimljen Spectacle-om. U zasebnoj KDE sesiji portal je sa registrovanim desktop unosom prihvatio identitet aplikacije i otvorio i zatvorio GlobalShortcuts sesiju. Pritisak dodeljene prečice iz igre, fizički izbor regiona i pojavljivanje priloga u konkretnom ChatGPT razgovoru zahtevaju korisničku proveru.
+### Initial validation results
 
-## Uklanjanje
+On the development machine, Codex 0.167.1 identified a red circle and then recalled it when shown a blue square in the same thread. The first temporary image and its working directory were removed between requests. The Qt Quick window was displayed and captured with Spectacle on a virtual KWin Wayland desktop. In a separate KDE session, the portal accepted the installed desktop entry and opened and closed a GlobalShortcuts session. Activation from inside a game, physical region selection, and attachment delivery to a specific ChatGPT chat require a live user check.
 
-Zatvori aplikaciju. Ako si instalirao korisnički launcher, ukloni `io.otacon.ScreenAssistant.desktop` iz `$XDG_DATA_HOME/applications` (podrazumevano `~/.local/share/applications`). Izgrađeni fajl je u `build/`, a Cargo proizvodi u `target/`. Podešavanja su u Qt Settings za organizaciju `Otacon` i aplikaciju `otacon-screen-assistant`. Uklanjanje Otacona ostavlja Codex istoriju pod kontrolom korisnika.
+## Uninstalling
+
+Close Otacon. If you installed the menu entry, remove `io.otacon.ScreenAssistant.desktop` from `$XDG_DATA_HOME/applications`, which defaults to `~/.local/share/applications`. The built executable is in `build/` and Cargo artifacts are in `target/`. Qt Settings stores preferences under the `Otacon` organization and the `otacon-screen-assistant` application. You can manage chat history in Codex after uninstalling Otacon.

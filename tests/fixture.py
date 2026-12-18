@@ -42,8 +42,8 @@ for line in sys.stdin:
         result = {"turn": {"id": turn}}
     emit({"id":req["id"],"result":result})
     if method == "turn/start":
-        emit({"method":"item/agentMessage/delta","params":{"threadId":thread,"turnId":turn,"delta":"Probni odgovor"}})
-        if req["params"]["input"][0]["text"] == "Prekini ovaj test":
+        emit({"method":"item/agentMessage/delta","params":{"threadId":thread,"turnId":turn,"delta":"Sample response"}})
+        if req["params"]["input"][0]["text"] == "Cancel this test":
             continue
         assert req["params"]["input"][1]["type"] == "localImage"
         assert Path(req["params"]["input"][1]["path"]).is_file()

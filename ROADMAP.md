@@ -1,7 +1,7 @@
-# Plan razvoja
+# Roadmap
 
-1. **Desktop MVP.** Rust, Qt Quick, region, Codex sa slikom i nastavkom, ručna predaja slike u ChatGPT Desktop. Testovi i zahtevi za pokretanje su u README-u.
-2. **Prihvatni testovi na KDE-u.** Dodeljena prečica iz igre, više monitora, mešovito skaliranje, fullscreen povratak i prilog u eksplicitno izabranom ChatGPT razgovoru.
-3. **Rutiranje po aplikaciji.** Ručna lista razgovora, opcioni KWin adapter, prozor ili trenutni monitor kao dodatni režimi, trajna podešavanja, tray i formatirani odgovori.
-4. **Distribucija.** PKGBUILD iz verzionisanog izvornog arhiva, izbor licence pre javnog objavljivanja i potvrda na čistom sistemu.
-5. **Dodatni adapteri.** Prenosiv capture portal i lokalni multimodalni modeli. Web i browser ekstenzija su kandidati za kasniju zasebnu odluku.
+1. **Desktop MVP.** Rust, Qt Quick, region capture, Codex image analysis and follow-ups, and manual clipboard handoff to ChatGPT Desktop. The README covers setup and tests.
+2. **KDE acceptance tests.** Shortcut activation from a game, multiple monitors, mixed scaling, return from fullscreen, and attachment delivery to a specific ChatGPT chat.
+3. **Per-application routing.** A manually configured chat list, an optional KWin adapter, window and current-monitor capture modes, persistent settings, a system tray icon, and formatted responses.
+4. **Distribution.** A PKGBUILD from a versioned source archive, a distribution license, and validation on a clean system.
+5. **Additional adapters.** A portable capture portal and local multimodal models. Web integration and browser extensions are separate candidates for later work.

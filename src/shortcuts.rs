@@ -8,7 +8,7 @@ async fn portal() -> Result<GlobalShortcuts> {
     if !host::in_flatpak() {
         ashpd::register_host_app_with_connection(bus.clone(), host::APP_ID.parse()?)
             .await
-            .context("Registracija Otacona nije uspela. Proveri korisnički desktop launcher.")?;
+            .context("Could not register Otacon. Check that its desktop launcher is installed.")?;
     }
     Ok(GlobalShortcuts::with_connection(bus).await?)
 }
@@ -20,7 +20,7 @@ pub async fn listen(status: impl Fn(String), activate: impl Fn()) -> Result<()> 
     let mut activated = portal.receive_activated().await?;
     let mut changed = portal.receive_shortcuts_changed().await?;
     let id = "capture-region";
-    let shortcut = NewShortcut::new(id, "Otacon · izaberi region").preferred_trigger("CTRL+ALT+O");
+    let shortcut = NewShortcut::new(id, "Otacon: Select region").preferred_trigger("CTRL+ALT+O");
     let result = portal
         .bind_shortcuts(&session, &[shortcut], None, Default::default())
         .await?
@@ -29,23 +29,23 @@ pub async fn listen(status: impl Fn(String), activate: impl Fn()) -> Result<()> 
         .shortcuts()
         .iter()
         .find(|s| s.id() == id)
-        .context("Prečica nije povezana.")?;
+        .context("Could not bind the shortcut.")?;
     let description = |s: &str| {
         if s.is_empty() {
-            "Prečica nije dodeljena.".into()
+            "No shortcut assigned.".into()
         } else {
-            format!("Prečica · {s}")
+            format!("Shortcut · {s}")
         }
     };
     status(description(binding.trigger_description()));
     loop {
         tokio::select! {
             event=activated.next()=>{
-                let event=event.ok_or_else(||anyhow!("Veza sa portalom je zatvorena."))?;
+                let event=event.ok_or_else(||anyhow!("The desktop portal connection closed."))?;
                 if session_path==event.session_handle().as_str() && event.shortcut_id()==id {activate();}
             }
             event=changed.next()=>{
-                let event=event.ok_or_else(||anyhow!("Veza sa portalom je zatvorena."))?;
+                let event=event.ok_or_else(||anyhow!("The desktop portal connection closed."))?;
                 if session_path==event.session_handle().as_str(){
                     status(description(event.shortcuts().iter().find(|s|s.id()==id).map(|s|s.trigger_description()).unwrap_or_default()));
                 }

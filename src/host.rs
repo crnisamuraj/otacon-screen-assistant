@@ -58,24 +58,22 @@ if [ -e "$path" ] || [ -L "$path" ]; then exec cat -- "$path"; fi"#,
             .kill_on_drop(true)
             .output()
             .await
-            .map_err(|_| {
-                anyhow::anyhow!("Flatpak ne može da pristupi Codex konfiguraciji na hostu.")
-            })?;
+            .map_err(|_| anyhow::anyhow!("Flatpak cannot access the host Codex configuration."))?;
         anyhow::ensure!(
             output.status.success(),
-            "Flatpak ne može da pristupi Codex konfiguraciji na hostu."
+            "Flatpak cannot access the host Codex configuration."
         );
         return String::from_utf8(output.stdout)
-            .map_err(|_| anyhow::anyhow!("Codex konfiguracija nije čitljiva."));
+            .map_err(|_| anyhow::anyhow!("Could not read the Codex configuration."));
     }
 
     let home = std::env::var_os("CODEX_HOME")
         .map(std::path::PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| Path::new(&h).join(".codex")))
-        .ok_or_else(|| anyhow::anyhow!("Codex direktorijum nije dostupan"))?;
+        .ok_or_else(|| anyhow::anyhow!("The Codex directory is unavailable"))?;
     match std::fs::read_to_string(home.join("config.toml")) {
         Ok(body) => Ok(body),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
-        Err(_) => anyhow::bail!("Codex konfiguracija nije dostupna."),
+        Err(_) => anyhow::bail!("The Codex configuration is unavailable."),
     }
 }

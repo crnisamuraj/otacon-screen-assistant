@@ -1,8 +1,8 @@
-# Linux paketi
+# Linux packaging
 
-Sva tri formata koriste Otacon ID `io.otacon.ScreenAssistant`; za globalnu prečicu u jednoj sesiji pokreni jednu kopiju Otacona. Odredišta koriste host instalacije. Za izbor regiona i prečicu potrebni su KDE Wayland, Spectacle i KDE portal. Za Codex je potreban prijavljen host CLI sa `app-server`, a za ChatGPT Desktop host launcher `chatgpt.desktop` i `gtk-launch`. Pokretanje iz menija koristi PATH grafičke sesije.
+All three package formats use the Otacon application ID `io.otacon.ScreenAssistant`. Run one copy of Otacon per session when using the global shortcut. Region capture and shortcuts require KDE Wayland, Spectacle, and the KDE portal on the host. The Codex integration requires a signed-in host CLI with `app-server`. The ChatGPT Desktop integration requires the host `chatgpt.desktop` entry and `gtk-launch`. Launching Otacon from the menu uses the desktop session's PATH.
 
-## Arch paket, pacman repozitorijumi i AUR
+## Arch packages, pacman repositories, and the AUR
 
 ```sh
 python3 packaging/prepare-release.py
@@ -10,15 +10,15 @@ cd dist/arch
 makepkg
 ```
 
-Generator pravi ponovljiv arhiv izvora, SHA-256 u `PKGBUILD` i `.SRCINFO` iz tog recepta. Lokalni recept čita arhiv iz istog direktorijuma. Build koristi zaključane Cargo zavisnosti. Standardni izlaz je `otacon-screen-assistant-<verzija>-1-x86_64.pkg.tar.zst`.
+The generator creates a reproducible source archive and writes its SHA-256 into the `PKGBUILD`. It then generates `.SRCINFO` from the recipe. The local recipe reads the archive from the same directory. The build uses the versions in `Cargo.lock` and produces `otacon-screen-assistant-<version>-1-x86_64.pkg.tar.zst` with the default package settings.
 
-- Za lokalnu instalaciju, korisnik može da prosledi tu datoteku komandi `pacman -U`.
-- Održavalac pacman distribucije preuzima isti recept i gradi u svom chroot-u sa svojim verzijama Rust-a, Qt-a i Spectacle-a. Na Arch-u se koristi `extra-x86_64-build`. Ako distribucija pakuje Qt Wayland u odvojeni paket, recept treba da uključi i taj runtime paket. Binarni paketi napravljeni na jednoj distribuciji mogu zahtevati novije biblioteke od onih u drugoj. Održavalac u direktorijumu repozitorijuma koristi `repo-add ime-repozitorijuma.db.tar.zst <datoteka-paketa>` i potpisuje ga prema pravilima svog repozitorijuma.
-- AUR korisnici dobijaju recept i grade na svojoj distribuciji. Za objavu, vlasnik prvo bira licencu, dodaje `LICENSE` i obezbeđuje javni HTTPS URL za izvorni arhiv. Pokretanjem generatora sa `--project-url`, `--source-url` i `--license` nastaje isti recept sa javnim izvorom i SHA-256 kontrolom. Na AUR idu `PKGBUILD` i `.SRCINFO`. Arhiv se poslužuje sa unetog URL-a. Proveri `makepkg --verifysource` u praznom direktorijumu pre objave.
+- To install locally, pass the package file to `pacman -U`.
+- Distribution maintainers can build the same recipe in their own chroot with their versions of Rust, Qt, and Spectacle. On Arch, use `extra-x86_64-build`. If the distribution packages Qt Wayland separately, include that runtime package in the recipe. Binaries built on one distribution can require newer libraries than another provides. Run `repo-add repository.db.tar.zst <package-file>` in the repository directory and follow the repository's signing policy.
+- AUR users build the package on their own systems. To prepare an AUR submission, select a license, add `LICENSE`, and host the source archive at a public HTTPS URL. Run the generator with `--project-url`, `--source-url`, and `--license` to produce a recipe that uses the hosted archive and checks its SHA-256. Submit `PKGBUILD` and `.SRCINFO` to the AUR. Before submission, verify the download with `makepkg --verifysource` in a fresh directory.
 
 ## AppImage
 
-Potreban je release build Otacona, `linuxdeploy` sa Qt pluginom, `appimagetool`, Qt 6 Quick sa Wayland pluginom i verifikovan Type 2 runtime za arhitekturu builda. Prosledi izvršnu datoteku za `LINUXDEPLOY` ili stavi alat u PATH. Qt plugin mora biti vidljiv linuxdeploy-u.
+The build needs a release build of Otacon, `linuxdeploy` with the Qt plugin, `appimagetool`, Qt 6 Quick with the Wayland plugin, and a verified Type 2 runtime for the build architecture. Set `LINUXDEPLOY` to the executable path or put it in PATH. The Qt plugin must be discoverable by linuxdeploy.
 
 ```sh
 make
@@ -26,13 +26,13 @@ packaging/appimage/build.sh build/otacon-screen-assistant /path/to/runtime-x86_6
     dist/Otacon-Screen-Assistant-x86_64.AppImage
 ```
 
-AppImage sadrži Qt biblioteke, potrebne platform plugine i QML module. Za pokretanje bez FUSE-a koristi `--appimage-extract-and-run`. Za globalnu prečicu koristi desktop integrator ili desktop unos sa ID-jem `io.otacon.ScreenAssistant` čiji `Exec` pokazuje na stalnu putanju samog AppImage-a. Ako koristiš postojeći checkout launcher sa istim ID-jem, njegov `Exec` i dalje pokazuje na binarni fajl iz checkouta.
+The AppImage bundles Qt libraries, platform plugins, and QML modules. Use `--appimage-extract-and-run` to run it without FUSE. For the global shortcut, use a desktop integration tool or install a desktop entry with the ID `io.otacon.ScreenAssistant` and an `Exec` that points to the AppImage's stable path. A desktop entry installed from a source checkout points to that checkout's executable.
 
-Za javni build izaberi najstariju podržanu distribuciju, ponovo izgradi Otacon i Qt zavisnosti na toj osnovi, proveri pokretanje na svakoj ciljnoj distribuciji i pripremi licence i obaveštenja za biblioteke koje taj AppImage sadrži. Lokalni AppImage je namenjen proveri na build hostu.
+The local AppImage targets its build host. For a public build, choose the oldest supported distribution, build Otacon and its Qt dependencies on that baseline, and test it on the target distributions. Include the licenses and notices for the libraries in the bundle.
 
 ## Flatpak
 
-`packaging/flatpak/build.sh` pravi lokalni `.flatpak` bundle preko Flatpak CLI-ja. Koristi `org.kde.Platform//6.11`, `org.kde.Sdk//6.11`, Rust i zaključane Cargo izvore. Rust toolchain uzima iz `org.freedesktop.Sdk.Extension.rust-stable//25.08` ili iz eksplicitno prosleđenog direktorijuma kompatibilnog sa SDK-om. Cargo može preuzeti nedostajuće crate-ove pri pripremi. Sam build unutar SDK-a radi bez mreže.
+`packaging/flatpak/build.sh` creates a local `.flatpak` bundle with the Flatpak CLI. It uses `org.kde.Platform//6.11`, `org.kde.Sdk//6.11`, Rust, and the locked Cargo dependencies. It takes Rust from `org.freedesktop.Sdk.Extension.rust-stable//25.08` or an explicitly supplied toolchain directory compatible with the SDK. Cargo can download missing crates during preparation. The build inside the SDK runs without network access.
 
 ```sh
 packaging/flatpak/build.sh dist/Otacon-Screen-Assistant-x86_64.flatpak
@@ -40,6 +40,6 @@ flatpak install --user dist/Otacon-Screen-Assistant-x86_64.flatpak
 flatpak run io.otacon.ScreenAssistant
 ```
 
-Flatpak varijanta je za distribuciju korisnicima koji veruju Otacon paketu. Traži Wayland, GPU i D-Bus pristup servisu `org.freedesktop.Flatpak`. Taj servis omogućava pokretanje komandi na hostu kao trenutni korisnik. Otacon ga koristi za Spectacle, Codex, čitanje njegove konfiguracije i pokretanje ChatGPT Desktop-a. Snimak i Codex radni direktorijum ostaju u privatnom direktorijumu koji Flatpak deli sa hostom za taj ID. Prijava i istorija ostaju kod host Codexa. Flatpak prosleđuje identitet aplikacije portalima.
+The Flatpak bundle is intended for direct distribution to users who trust Otacon. It needs Wayland, GPU access, and D-Bus access to `org.freedesktop.Flatpak`. This service can run commands on the host as the current user. Otacon uses it to run Spectacle and Codex, read the Codex configuration, and open ChatGPT Desktop. The capture and Codex working directory live in the private runtime directory that Flatpak shares with the host for this app ID. The host Codex installation manages sign-in and chat history. Flatpak supplies the application identity to the desktop portals.
 
-Za Flathub treba zasebno rešiti zavisnost od host komponenti i način pristupa hostu prema njihovim pravilima za prijavu.
+A Flathub submission would need to address the host dependencies and use of host execution under Flathub's submission requirements.

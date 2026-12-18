@@ -28,22 +28,22 @@ Main {
             case 1:
                 if (root.choosing) return
                 root.check(root.visible && root.hasImage, "capture restored preview")
-                root.backend.analyze("Objasni", "")
-                root.backend.analyze("Duplikat", "")
+                root.backend.analyze("Explain this", "")
+                root.backend.analyze("Duplicate submission", "")
                 break
             case 2:
                 if (root.backend.busy) return
-                root.check(root.backend.answer === "Probni odgovor" && !root.hasImage, "stream and cleanup: " + root.backend.status)
+                root.check(root.backend.answer === "Sample response" && !root.hasImage, "stream and cleanup: " + root.backend.status)
                 root.route = root.backend.thread
-                root.backend.analyze("Prekini ovaj test", root.route)
+                root.backend.analyze("Cancel this test", root.route)
                 break
             case 3:
-                if (root.backend.answer !== "Probni odgovor") return
+                if (root.backend.answer !== "Sample response") return
                 root.backend.cancel()
                 break
             case 4:
                 if (root.backend.busy) return
-                root.check(root.backend.status.indexOf("prekinut") >= 0, "interrupt")
+                root.check(root.backend.status.indexOf("Request canceled.") >= 0, "interrupt")
                 root.backend.sample()
                 root.backend.handoff("https://example.invalid")
                 root.check(root.hasImage && !root.backend.busy, "invalid desktop target")
@@ -51,7 +51,7 @@ Main {
                 break
             case 5:
                 if (root.backend.busy) return
-                root.check(root.backend.status.indexOf("Spremno za lepljenje") >= 0 && !root.hasImage, "clipboard handoff")
+                root.check(root.backend.status.indexOf("Ready to paste.") >= 0 && !root.hasImage, "clipboard handoff")
                 Qt.exit(0)
                 break
             }

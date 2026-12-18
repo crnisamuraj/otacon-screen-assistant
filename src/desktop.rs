@@ -12,7 +12,7 @@ pub fn target(link: &str) -> Result<Option<String>> {
         .and_then(|s| Uuid::parse_str(s).ok());
     ensure!(
         id.is_some(),
-        "Unesi kopirani link oblika codex://threads/<id> ili ostavi prazno za ručni izbor."
+        "Paste a chat link in the form codex://threads/<id>, or leave the field blank to choose a chat manually."
     );
     Ok(id.map(|id| format!("codex://threads/{id}")))
 }
@@ -24,7 +24,7 @@ pub async fn open(link: Option<String>) -> Result<()> {
         command.arg(url);
     }
     let status = command.kill_on_drop(true).status().await?;
-    ensure!(status.success(), "ChatGPT Desktop nije pokrenut.");
+    ensure!(status.success(), "Could not open ChatGPT Desktop.");
     Ok(())
 }
 
